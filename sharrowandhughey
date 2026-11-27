@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The official website of Sharrow & Hughey. Watch live performances, follow the band, and get booking information.">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta property="og:title" content="Sharrow & Hughey | Official Website">
+  <meta property="og:description" content="Live music, honest energy, and a room ready to sing along.">
+  <meta property="og:image" content="band-photo.jpg">
+  <title>Sharrow & Hughey | Official Website</title>
+  <style>
+    :root {
+      --ink: #0b0b0b;
+      --paper: #f2eee5;
+      --paper-2: #e5ded0;
+      --white: #fffdf8;
+      --muted: #b7afa2;
+      --accent: #ad2b27;
+      --line: rgba(255,255,255,.18);
+      --display: Georgia, 'Times New Roman', serif;
+      --body: 'Trebuchet MS', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--body);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    img, video, iframe { display: block; max-width: 100%; }
+    a { color: inherit; }
+    .skip-link { position: absolute; left: -9999px; top: 0; }
+    .skip-link:focus { left: 1rem; top: 1rem; z-index: 20; background: var(--white); color: var(--ink); padding: .75rem 1rem; }
+    .wrap { width: min(1160px, calc(100% - 2rem)); margin-inline: auto; }
+    .site-header {
+      position: fixed; inset: 0 0 auto; z-index: 10;
+      background: linear-gradient(to bottom, rgba(5,5,5,.93), rgba(5,5,5,.58), transparent);
+      transition: background .25s ease;
+    }
+    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .wordmark { text-decoration: none; text-transform: uppercase; letter-spacing: .15em; font-weight: 800; font-size: .82rem; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: clamp(.8rem, 3vw, 2rem); }
+    .nav-links a { text-decoration: none; text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 800; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--white); text-decoration: underline; text-underline-offset: .35rem; }
+    .book-small { border: 1px solid rgba(255,255,255,.55); padding: .65rem .9rem; }
+    .hero { min-height: 100svh; display: grid; place-items: stretch; position: relative; background: #090909; }
+    .hero-grid { min-height: 100svh; display: grid; grid-template-columns: .9fr 1.1fr; }
+    .hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 8rem clamp(2rem, 7vw, 7rem) 4rem max(1rem, calc((100vw - 1160px)/2)); position: relative; z-index: 2; }
+    .hero-copy::before { content: ''; position: absolute; left: 0; top: 25%; width: 5px; height: 42%; background: var(--accent); }
+    .hero-logo { width: min(490px, 92%); filter: contrast(1.08); mix-blend-mode: screen; }
+    .eyebrow { margin: 1.8rem 0 .8rem; text-transform: uppercase; letter-spacing: .24em; color: var(--muted); font-size: .72rem; font-weight: 800; }
+    .hero h1 { max-width: 700px; margin: 0; color: var(--white); font-family: var(--display); font-size: clamp(2.1rem, 4vw, 4.5rem); font-weight: 500; line-height: .98; text-wrap: balance; }
+    .hero p { max-width: 620px; color: #d4cec4; font-size: clamp(1rem, 1.5vw, 1.16rem); margin: 1.5rem 0 2rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+    .button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: .85rem 1.15rem; border: 1px solid var(--paper); color: var(--paper); text-decoration: none; text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 800; transition: .2s ease; }
+    .button.primary { background: var(--paper); color: var(--ink); }
+    .button:hover, .button:focus-visible { background: var(--white); color: var(--ink); transform: translateY(-2px); }
+    .hero-visual { min-height: 100svh; position: relative; overflow: hidden; }
+    .hero-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
+    .hero-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #090909 0, transparent 27%), linear-gradient(0deg, rgba(0,0,0,.65), transparent 38%); pointer-events: none; }
+    .section { padding: clamp(4rem, 10vw, 8rem) 0; }
+    .section-kicker { margin: 0 0 .8rem; color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: .72rem; font-weight: 900; }
+    .section-title { margin: 0; font-family: var(--display); color: var(--white); font-weight: 500; font-size: clamp(2.2rem, 5vw, 5rem); line-height: 1; text-wrap: balance; }
+    .media-grid { margin-top: 2.5rem; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(240px, .55fr); gap: 1.25rem; align-items: stretch; }
+    .video-shell { background: #000; border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0,0,0,.35); }
+    .video-shell iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+    .media-note { border: 1px solid var(--line); padding: clamp(1.4rem, 3vw, 2.3rem); display: flex; flex-direction: column; justify-content: space-between; background: #121212; }
+    .media-note blockquote { margin: 0; font-family: var(--display); font-size: clamp(1.6rem, 2.5vw, 2.6rem); line-height: 1.08; }
+    .media-note p { color: var(--muted); margin: 2rem 0 0; }
+    .story { background: var(--paper); color: var(--ink); }
+    .story-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2rem, 7vw, 6rem); align-items: center; }
+    .story-photo { position: relative; }
+    .story-photo::before { content: ''; position: absolute; inset: -14px 14px 14px -14px; border: 1px solid rgba(11,11,11,.35); pointer-events: none; }
+    .story-photo img { width: 100%; max-height: 720px; object-fit: cover; object-position: center top; }
+    .story .section-title { color: var(--ink); }
+    .story-copy p { max-width: 620px; font-size: clamp(1rem, 1.4vw, 1.18rem); }
+    .pull { margin: 2rem 0; padding-left: 1.2rem; border-left: 4px solid var(--accent); font-family: var(--display); font-size: clamp(1.4rem, 2.4vw, 2.3rem); line-height: 1.15; }
+    .connect { position: relative; overflow: hidden; }
+    .connect::before { content: 'S&H'; position: absolute; right: -2vw; bottom: -10vw; font-family: var(--display); font-size: min(40vw, 520px); color: rgba(255,255,255,.025); line-height: 1; pointer-events: none; }
+    .social-list { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 2.5rem; border-top: 1px solid var(--line); }
+    .social-link { min-height: 120px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-decoration: none; font-family: var(--display); font-size: clamp(1.3rem, 2.2vw, 2rem); }
+    .social-link:last-child { border-right: 0; }
+    .social-link span:last-child { font-family: var(--body); font-size: 1.2rem; }
+    .social-link:hover, .social-link:focus-visible { background: var(--paper); color: var(--ink); }
+    .booking { background: var(--accent); color: var(--white); }
+    .booking-grid { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; }
+    .booking .section-title { max-width: 850px; }
+    .booking-card { min-width: min(100%, 340px); border-top: 1px solid rgba(255,255,255,.65); padding-top: 1.4rem; }
+    .booking-card strong { display: block; font-size: 1.35rem; margin-bottom: .5rem; }
+    .booking-card a { display: block; width: fit-content; margin-top: .45rem; text-underline-offset: .2em; }
+    footer { padding: 2rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+    .footer-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+    @media (max-width: 850px) {
+      .nav-links a:not(.book-small) { display: none; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-copy { min-height: 67svh; padding: 8rem 1rem 3rem; order: 1; }
+      .hero-copy::before { top: auto; bottom: 0; width: 34%; height: 4px; }
+      .hero-visual { min-height: 60svh; order: 2; }
+      .hero-visual::after { background: linear-gradient(0deg, #090909 0, transparent 30%); }
+      .media-grid, .story-grid, .booking-grid { grid-template-columns: 1fr; }
+      .social-list { grid-template-columns: 1fr; }
+      .social-link { border-right: 0; min-height: 88px; }
+      .booking-card { margin-top: 1.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="wordmark" href="#top" aria-label="Sharrow and Hughey home">Sharrow &amp; Hughey</a>
+      <div class="nav-links">
+        <a href="#watch">Watch</a>
+        <a href="#about">The Band</a>
+        <a href="#connect">Connect</a>
+        <a class="book-small" href="#booking">Book the Band</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <img class="hero-logo" src="S%26H%20LOGO.jpeg" alt="Sharrow and Hughey">
+          <p class="eyebrow">Live music • Real chemistry</p>
+          <h1>Songs you know. Energy you feel.</h1>
+          <p>Sharrow &amp; Hughey brings a full-band live show built around musicianship, chemistry, and a room ready to sing along.</p>
+          <div class="actions">
+            <a class="button primary" href="#watch">Watch the band</a>
+            <a class="button" href="#booking">Booking information</a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <img src="band-photo.jpg" alt="">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="watch">
+      <div class="wrap">
+        <p class="section-kicker">See it live</p>
+        <h2 class="section-title">Turn it up.</h2>
+        <div class="media-grid">
+          <div class="video-shell">
+            <iframe src="https://drive.google.com/file/d/1Qk-HaR3yEEQlmog7yO0Om13XC3YhLHWB/preview" title="Sharrow and Hughey live performance video" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+          </div>
+          <aside class="media-note">
+            <blockquote>Three players. One stage. No half measures.</blockquote>
+            <p>Watch Sharrow &amp; Hughey in performance, then get in touch to bring the band to your room, event, or stage.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section story" id="about">
+      <div class="wrap story-grid">
+        <figure class="story-photo">
+          <img src="band-photo.jpg" alt="The three members of Sharrow and Hughey posing with their instruments">
+        </figure>
+        <div class="story-copy">
+          <p class="section-kicker">Sharrow &amp; Hughey</p>
+          <h2 class="section-title">Built for the room.</h2>
+          <p class="pull">A live show should feel like something—not just sound like something.</p>
+          <p>Sharrow &amp; Hughey is a three-piece live band focused on strong songs, real musicianship, and the kind of chemistry that pulls an audience into the night. No overcomplication. Just a tight band, familiar energy, and a show made to connect.</p>
+          <a class="button" style="border-color:#0b0b0b;color:#0b0b0b" href="#booking">Bring us to your stage</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section connect" id="connect">
+      <div class="wrap">
+        <p class="section-kicker">Follow along</p>
+        <h2 class="section-title">Find the band.</h2>
+        <div class="social-list">
+          <a class="social-link" href="https://www.facebook.com/profile.php?id=61587095155114" target="_blank" rel="noopener"><span>Facebook</span><span aria-hidden="true">↗</span></a>
+          <a class="social-link" href="https://www.instagram.com/sharrowandhughey/" target="_blank" rel="noopener"><span>Instagram</span><span aria-hidden="true">↗</span></a>
+          <a class="social-link" href="https://www.tiktok.com/@sharrowandhughey" target="_blank" rel="noopener"><span>TikTok</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section booking" id="booking">
+      <div class="wrap booking-grid">
+        <div>
+          <p class="section-kicker" style="color:#fff">Booking &amp; contact</p>
+          <h2 class="section-title">Let’s put a date on the calendar.</h2>
+        </div>
+        <div class="booking-card">
+          <strong>Josh</strong>
+          <a href="tel:+19895985378">(989) 598-5378</a>
+          <a href="mailto:josh@impactsoundent.com">josh@impactsoundent.com</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>© <span id="year"></span> Sharrow &amp; Hughey</span>
+      <span>Official website • sharrowandhughey.com</span>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
