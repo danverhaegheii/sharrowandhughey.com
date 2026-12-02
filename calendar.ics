@@ -1,0 +1,9 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Sharrow & Hughey Shows
+X-WR-TIMEZONE:America/Detroit
+X-WR-CALDESC:Show calendar for website
+END:VCALENDAR
