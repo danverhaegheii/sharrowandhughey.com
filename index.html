@@ -62,6 +62,23 @@
     .hero-visual { min-height: 100svh; position: relative; overflow: hidden; }
     .hero-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 26%; }
     .hero-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #090909 0, transparent 27%), linear-gradient(0deg, rgba(0,0,0,.65), transparent 38%); pointer-events: none; }
+    .shows { padding: clamp(2.5rem, 6vw, 4.5rem) 0; background: var(--paper); color: var(--ink); overflow: hidden; }
+    .shows-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; }
+    .shows-heading h2 { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 4rem); line-height: 1; }
+    .calendar-link { color: var(--ink); font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-underline-offset: .3em; white-space: nowrap; }
+    .ticker { width: 100%; overflow: hidden; border-block: 1px solid rgba(11,11,11,.3); background: var(--white); }
+    .ticker-track { display: flex; width: max-content; animation: showTicker var(--ticker-speed, 36s) linear infinite; }
+    .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+    .ticker-set { display: flex; flex: none; }
+    .show-card { min-width: min(82vw, 440px); padding: 1.15rem 1.5rem; display: grid; grid-template-columns: auto 1fr; gap: 1.1rem; align-items: center; color: var(--ink); text-decoration: none; border-right: 1px solid rgba(11,11,11,.22); }
+    .show-card:hover, .show-card:focus-visible { background: #e8dfd0; }
+    .show-date { min-width: 4.3rem; text-align: center; text-transform: uppercase; font-weight: 900; line-height: 1; }
+    .show-date span { display: block; color: var(--accent); font-size: .7rem; letter-spacing: .16em; }
+    .show-date strong { display: block; margin-top: .25rem; font-family: var(--display); font-size: 2rem; font-weight: 500; }
+    .show-info strong { display: block; font-family: var(--display); font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.15; }
+    .show-info span { display: block; margin-top: .35rem; color: #514b43; font-size: .84rem; }
+    .ticker-status { padding: 1.2rem 1.5rem; text-align: center; color: #514b43; }
+    @keyframes showTicker { to { transform: translateX(-50%); } }
     .section { padding: clamp(4rem, 10vw, 8rem) 0; }
     .section-kicker { margin: 0 0 .8rem; color: var(--accent); text-transform: uppercase; letter-spacing: .22em; font-size: .72rem; font-weight: 900; }
     .section-title { margin: 0; font-family: var(--display); color: var(--white); font-weight: 500; font-size: clamp(2.2rem, 5vw, 5rem); line-height: 1; text-wrap: balance; }
@@ -110,6 +127,9 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; }
+      .ticker { overflow-x: auto; }
+      .ticker-track { animation: none; }
+      .ticker-set[aria-hidden="true"] { display: none; }
     }
   </style>
 </head>
@@ -119,6 +139,7 @@
     <nav class="nav wrap" aria-label="Main navigation">
       <a class="wordmark" href="#top" aria-label="Sharrow and Hughey home">Sharrow &amp; Hughey</a>
       <div class="nav-links">
+        <a href="#shows">Shows</a>
         <a href="#watch">Watch</a>
         <a href="#about">The Band</a>
         <a href="#connect">Connect</a>
@@ -143,6 +164,19 @@
         <div class="hero-visual" aria-hidden="true">
           <img src="band-photo.jpg" alt="">
         </div>
+      </div>
+    </section>
+
+    <section class="shows" id="shows" aria-labelledby="shows-title">
+      <div class="wrap shows-heading">
+        <div>
+          <p class="section-kicker">Upcoming dates</p>
+          <h2 id="shows-title">Catch a show.</h2>
+        </div>
+        <a class="calendar-link" href="https://calendar.google.com/calendar/embed?src=cf17c13d1d881d25372e328121328dff26aba2164f4818bde1464cf0fe1ed748%40group.calendar.google.com&amp;ctz=America%2FDetroit" target="_blank" rel="noopener">Full calendar ↗</a>
+      </div>
+      <div class="ticker" id="shows-ticker" aria-live="polite">
+        <div class="ticker-status">Loading upcoming shows…</div>
       </div>
     </section>
 
@@ -210,6 +244,108 @@
       <span>Official website • sharrowandhughey.com</span>
     </div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const calendarUrl = 'https://calendar.google.com/calendar/embed?src=cf17c13d1d881d25372e328121328dff26aba2164f4818bde1464cf0fe1ed748%40group.calendar.google.com&ctz=America%2FDetroit';
+    const ticker = document.getElementById('shows-ticker');
+
+    function unescapeIcs(value = '') {
+      return value.replace(/\\n/gi, ' • ').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\').trim();
+    }
+
+    function readIcsDate(rawKey, value) {
+      const allDay = /^\d{8}$/.test(value);
+      const utc = value.endsWith('Z');
+      const clean = value.replace(/Z$/, '');
+      const match = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2}))?$/);
+      if (!match) return null;
+      const [, year, month, day, hour = '00', minute = '00', second = '00'] = match;
+      const parts = { year: +year, month: +month, day: +day, hour: +hour, minute: +minute, second: +second };
+      const date = utc
+        ? new Date(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second))
+        : new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+      return { date, allDay, utc, parts, sortKey: Number(`${year}${month}${day}${hour}${minute}${second}`), rawKey };
+    }
+
+    function parseCalendar(ics) {
+      const unfolded = ics.replace(/\r?\n[ \t]/g, '');
+      const blocks = unfolded.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) || [];
+      return blocks.map(block => {
+        const fields = {};
+        block.split(/\r?\n/).forEach(line => {
+          const split = line.indexOf(':');
+          if (split < 0) return;
+          const rawKey = line.slice(0, split);
+          const key = rawKey.split(';')[0];
+          if (!(key in fields)) fields[key] = { rawKey, value: line.slice(split + 1) };
+        });
+        const start = fields.DTSTART && readIcsDate(fields.DTSTART.rawKey, fields.DTSTART.value);
+        const end = fields.DTEND && readIcsDate(fields.DTEND.rawKey, fields.DTEND.value);
+        const description = unescapeIcs(fields.DESCRIPTION?.value);
+        const urlMatch = description.match(/https?:\/\/[^\s•]+/i);
+        return {
+          title: unescapeIcs(fields.SUMMARY?.value) || 'Sharrow & Hughey',
+          location: unescapeIcs(fields.LOCATION?.value),
+          description,
+          start,
+          end,
+          url: unescapeIcs(fields.URL?.value) || (urlMatch ? urlMatch[0] : ''),
+          cancelled: fields.STATUS?.value === 'CANCELLED'
+        };
+      }).filter(event => event.start && !event.cancelled);
+    }
+
+    function displayParts(event) {
+      if (event.start.utc) {
+        const dateParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', month: 'short', day: 'numeric', weekday: 'short' }).formatToParts(event.start.date);
+        const time = event.start.allDay ? '' : new Intl.DateTimeFormat('en-US', { timeZone: 'America/Detroit', hour: 'numeric', minute: '2-digit' }).format(event.start.date);
+        const get = type => dateParts.find(part => part.type === type)?.value || '';
+        return { month: get('month'), day: get('day'), weekday: get('weekday'), time };
+      }
+      const p = event.start.parts;
+      const preserved = new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));
+      const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(preserved);
+      const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' }).format(preserved);
+      const time = event.start.allDay ? '' : new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(preserved);
+      return { month, day: String(p.day), weekday, time };
+    }
+
+    function showCard(event, duplicate = false) {
+      const d = displayParts(event);
+      const tag = event.url ? 'a' : 'article';
+      const attrs = event.url ? ` href="${event.url}" target="_blank" rel="noopener"` : '';
+      const place = [d.weekday, d.time, event.location].filter(Boolean).join(' • ');
+      return `<${tag} class="show-card"${attrs}${duplicate ? ' tabindex="-1"' : ''}>
+        <span class="show-date"><span>${d.month}</span><strong>${d.day}</strong></span>
+        <span class="show-info"><strong>${event.title}</strong><span>${place || 'Details coming soon'}</span></span>
+      </${tag}>`;
+    }
+
+    function renderShows(events) {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const upcoming = events.filter(event => !event.end || event.end.date >= now).sort((a, b) => a.start.sortKey - b.start.sortKey);
+      if (!upcoming.length) {
+        ticker.innerHTML = `<div class="ticker-status">New show dates coming soon. <a href="${calendarUrl}" target="_blank" rel="noopener">View the calendar</a>.</div>`;
+        return;
+      }
+      const repeat = upcoming.length === 1 ? 4 : upcoming.length === 2 ? 2 : 1;
+      const expanded = Array.from({ length: repeat }, () => upcoming).flat();
+      const first = expanded.map(event => showCard(event)).join('');
+      const second = expanded.map(event => showCard(event, true)).join('');
+      ticker.innerHTML = `<div class="ticker-track" style="--ticker-speed:${Math.max(28, expanded.length * 10)}s"><div class="ticker-set">${first}</div><div class="ticker-set" aria-hidden="true">${second}</div></div>`;
+    }
+
+    fetch(`calendar.ics?v=${Date.now()}`)
+      .then(response => {
+        if (!response.ok) throw new Error('Calendar unavailable');
+        return response.text();
+      })
+      .then(text => renderShows(parseCalendar(text)))
+      .catch(() => {
+        ticker.innerHTML = `<div class="ticker-status">Show calendar is updating. <a href="${calendarUrl}" target="_blank" rel="noopener">Open the full calendar</a>.</div>`;
+      });
+  </script>
 </body>
 </html>
