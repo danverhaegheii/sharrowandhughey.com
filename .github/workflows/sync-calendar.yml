@@ -1,0 +1,41 @@
+name: Sync public show calendar
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-show-calendar
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - name: Download public Google Calendar
+        run: |
+          curl --fail --location --retry 3 --silent --show-error \
+            'https://calendar.google.com/calendar/ical/cf17c13d1d881d25372e328121328dff26aba2164f4818bde1464cf0fe1ed748%40group.calendar.google.com/public/basic.ics' \
+            --output calendar-new.ics
+          grep -q 'BEGIN:VCALENDAR' calendar-new.ics
+          mv calendar-new.ics calendar.ics
+
+      - name: Commit calendar changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add calendar.ics
+          if git diff --cached --quiet; then
+            echo 'Calendar is already current.'
+          else
+            git commit -m 'Update public show calendar'
+            git push
+          fi
